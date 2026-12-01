@@ -57,6 +57,7 @@
   .item a:hover,.item a:focus{color:var(--blau-upc);text-decoration:underline}
   .item a:focus-visible{outline:3px solid var(--blau-upc);outline-offset:2px}
   .item .meta{font-size:.8rem;color:var(--gris)}
+  .nou{display:inline-block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;background:var(--taronja);color:#000;border-radius:3px;padding:1px 6px;margin-right:6px;vertical-align:1px}
   mark{background:rgba(239,159,39,.35);color:inherit;padding:0 1px}
   .buit{padding:28px 4px;color:var(--gris)}
   .mes{display:block;margin:16px auto 0;font:inherit;border:1px solid var(--blau-upc);color:var(--blau-upc);background:#fff;border-radius:4px;padding:8px 18px;cursor:pointer}
@@ -130,6 +131,19 @@
     return out + (obert ? "</mark>" : "");
   }
 
+  var avui = new Date(); avui.setHours(0, 0, 0, 0);
+  function meta(n){
+    var parts = [];
+    if (n.detectat){
+      var d = new Date(n.detectat + "T00:00:00");
+      var nou = (avui - d) / 864e5 <= 7 ? '<span class="nou">Nou</span>' : "";
+      parts.push(nou + '<time datetime="' + esc(n.detectat) + '" title="Data en què el butlletí va aparèixer a Gennews">' +
+        esc(d.toLocaleDateString("ca", {day: "numeric", month: "long", year: "numeric"})) + '</time>');
+    }
+    parts.push("Butlletí núm. " + n.id);
+    return parts.join(" · ");
+  }
+
   function llegeixParametres(){
     var p = new URLSearchParams(location.search);
     var em = (p.get("emissor") || location.hash.replace(/^#/, "") || "").split(",").filter(Boolean);
@@ -189,7 +203,7 @@
       li.innerHTML =
         '<span class="emissor">' + esc(emissors[n.emissor] || "Altres") + '</span>' +
         '<a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + ressalta(n.titol, termes) + '</a>' +
-        '<span class="meta">Butlletí núm. ' + n.id + '</span>';
+        '<span class="meta">' + meta(n) + '</span>';
       ol.appendChild(li);
     });
 

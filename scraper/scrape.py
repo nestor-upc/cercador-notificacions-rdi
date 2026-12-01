@@ -18,6 +18,7 @@ import urllib.request
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 FONT = "https://portal.gennews.upc.edu/mautic/rdi/preview"
 URL_BUTLLETI = "https://gennews.upc.edu/rdi/email/preview/{id}"
@@ -111,6 +112,13 @@ def main():
         brut = lector.items
 
     emissors, regles = carrega_regles()
+    sortida = Path(args.sortida)
+    anteriors = {}
+    if sortida.exists():
+        anteriors = {n["id"]: n for n in json.loads(sortida.read_text(encoding="utf-8")).get("notificacions", [])}
+    # Data de detecció: la conservem per als butlletins ja coneguts i posem la d'avui als nous.
+    # Si no hi ha cap fitxer previ (primera execució), no assignem dates perquè no sabríem quan es van enviar.
+    avui = datetime.now(ZoneInfo("Europe/Madrid")).date().isoformat()
     vistos, notificacions = set(), []
     for nid, titol in brut:
         if nid in vistos:
@@ -124,13 +132,14 @@ def main():
             "titol": net,
             "original": original,
             "url": URL_BUTLLETI.format(id=nid),
+            "detectat": anteriors[nid].get("detectat") if nid in anteriors else (avui if anteriors else None),
         })
-    notificacions.sort(key=lambda n: n["id"], reverse=True)
+    # Ordre: primer per data de detecció (els que en tenen són sempre més recents), després per número
+    notificacions.sort(key=lambda n: (n["detectat"] or "", n["id"]), reverse=True)
 
     # Salvaguarda: si la pàgina canvia d'estructura i surten molt poques notificacions, no sobreescrivim.
-    sortida = Path(args.sortida)
-    if sortida.exists():
-        anterior = len(json.loads(sortida.read_text(encoding="utf-8")).get("notificacions", []))
+    if anteriors:
+        anterior = len(anteriors)
         if anterior and len(notificacions) < anterior * 0.5:
             raise SystemExit(f"Només s'han trobat {len(notificacions)} notificacions (abans {anterior}). "
                              "Possible canvi d'estructura de la pàgina: no s'actualitza res.")

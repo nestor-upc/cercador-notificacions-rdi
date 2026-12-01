@@ -86,7 +86,7 @@ Es poden escriure com a expressions regulars. No distingeixen majúscules de min
 
 ## Limitacions conegudes
 
-- **No hi ha data.** Gennews no publica la data d'enviament, ni a la llista ni al butlletí. El cercador ordena per número de butlletí, que creix amb el temps.
+- **Data aproximada.** Gennews no publica la data d'enviament, ni a la llista ni al butlletí. Des de l'1/12/2026, l'script desa la data del dia en què detecta cada butlletí nou (camp `detectat`). Normalment coincideix amb la data d'enviament o és l'endemà. Els butlletins detectats entre el 17 i el 27/11/2026 tenen la data recuperada de l'historial de commits. Els butlletins anteriors al 16/11/2026 no tenen data i s'ordenen per número. La data exacta de tot l'històric només es podria obtenir amb un usuari de lectura de l'API de Mautic.
 - **L'emissor surt del títol.** Si un títol no porta prefix, la notificació va a *Altres*. La solució de fons és fer servir les categories de Mautic.
 - **Dependència de l'estructura de Gennews.** Si Gennews canvia la pàgina, caldrà adaptar `LectorTaula` a `scrape.py`.
 
